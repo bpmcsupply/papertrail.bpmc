@@ -6,7 +6,7 @@ import type { PdfColumn } from "./pdf";
 import { bucketEvents, monthsOfYear, yearsBetween, type ReportEvent } from "./summaries";
 import { dateKeyIn, endOfDayUtc, startOfDayUtc } from "./time";
 import { formatDateTimeExact } from "@/lib/settings";
-import { trailLabel } from "@/lib/documents/trail";
+import { trailLabel, normalizeOffice } from "@/lib/documents/trail";
 import { ACTION_LABELS } from "@/lib/documents/constants";
 
 export const ROW_CAP = 10000;
@@ -192,6 +192,44 @@ export const REPORTS: ReportDef[] = [
         from: nm(L.dept, r.from_department_id), to: nm(L.dept, r.to_department_id), status: r.from_status || r.to_status ? `${r.from_status ?? "—"} -> ${r.to_status ?? "—"}` : "", by: r.performed_by_name ?? nm(L.user, r.performed_by), remarks: r.remarks ?? "" }));
       return { columns: [{ key: "when", label: "When" }, { key: "tracking_number", label: "Tracking no." }, { key: "title", label: "Title" }, { key: "action", label: "Action" }, { key: "from", label: "From" }, { key: "to", label: "To" }, { key: "status", label: "Status change" }, { key: "by", label: "By" }, { key: "remarks", label: "Remarks" }],
         rows: out, truncated, summary: [["Movements", out.length]] };
+    },
+  },
+  {
+    key: "provincial", title: "Provincial Departments Report", description: "For each Provincial Government department: papers forwarded, still waiting, overdue, critical, returned and average turnaround. Departments with no papers are listed too.", anyOf: VIEW_ALL, filters: { dates: true, department: true }, dateNote: "The date range applies to the date the document was forwarded. The hospital department filter applies to the department that sent the paper.",
+    async load({ sb, filters: f }) {
+      const { rows: raw, truncated } = await fetchAll((a, b) => {
+        let q: any = sb.from("document_aging_v").select("id, province_office, awaiting, category_key, date_forwarded, date_returned, originating_department_id").not("date_forwarded", "is", null);
+        q = rangeDate(q, "date_forwarded", f);
+        return q.order("id").range(a, b);
+      });
+      const rows = f.department ? raw.filter((r) => r.originating_department_id === f.department) : raw;
+      type Agg = { name: string; forwarded: number; awaiting: number; overdue: number; critical: number; returned: number; days: number[] };
+      const m = new Map<string, Agg>();
+      const get = (name: string) => {
+        const key = normalizeOffice(name) || "(office not recorded)";
+        let e = m.get(key);
+        if (!e) { e = { name: name.trim() || "(office not recorded)", forwarded: 0, awaiting: 0, overdue: 0, critical: 0, returned: 0, days: [] }; m.set(key, e); }
+        return e;
+      };
+      // Registered Provincial departments first, so ones with no papers still appear (only when no date/department filter narrows the view).
+      const reg = await sb.from("provincial_departments").select("name").order("name");
+      if (!reg.error && !f.from && !f.to && !f.department) for (const d of (reg.data ?? []) as { name: string }[]) get(d.name);
+      for (const r of rows) {
+        const e = get(String(r.province_office ?? ""));
+        e.forwarded++;
+        if (r.awaiting) { e.awaiting++; if (r.category_key === "overdue") e.overdue++; if (r.category_key === "critical") e.critical++; }
+        if (r.date_returned) {
+          e.returned++;
+          const a = new Date(String(r.date_forwarded)).getTime(), b = new Date(String(r.date_returned)).getTime();
+          if (Number.isFinite(a) && Number.isFinite(b) && b >= a) e.days.push(Math.round((b - a) / 86400000));
+        }
+      }
+      const out = [...m.values()].map((e) => ({
+        office: e.name, forwarded: e.forwarded, awaiting: e.awaiting, overdue: e.overdue, critical: e.critical, returned: e.returned,
+        avg: e.days.length ? Math.round((e.days.reduce((x, y) => x + y, 0) / e.days.length) * 10) / 10 : "",
+      })).sort((a, b) => b.awaiting - a.awaiting || b.forwarded - a.forwarded || a.office.localeCompare(b.office));
+      return { columns: [{ key: "office", label: "Provincial department" }, { key: "forwarded", label: "Forwarded", align: "right" }, { key: "awaiting", label: "Still waiting", align: "right" }, { key: "overdue", label: "Overdue", align: "right" }, { key: "critical", label: "Critical", align: "right" }, { key: "returned", label: "Returned", align: "right" }, { key: "avg", label: "Avg. turnaround (days)", align: "right" }],
+        rows: out, truncated, summary: [["Provincial departments", out.length], ["Still waiting", out.reduce((s, r) => s + r.awaiting, 0)]] };
     },
   },
   {
