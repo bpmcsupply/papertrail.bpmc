@@ -74,9 +74,8 @@ export function TrailRegisterForm({
         </label>
         {forwardNow ? (
           <>
-            <Field label="Provincial Government office or department" htmlFor="office" error={errors.office?.message} hint="Pick a previously used office or type a new one">
-              <Input id="office" list="offices" autoComplete="off" {...register("office")} />
-              <datalist id="offices">{offices.map((o) => <option key={o} value={o} />)}</datalist>
+            <Field label="Provincial Government office or department" htmlFor="office" error={errors.office?.message} hint={offices.length === 0 ? "No departments yet. Ask an administrator to add them under Provincial Departments." : "Choose from the list"}>
+              <Select id="office" {...register("office")}><option value="">Select a department…</option>{offices.map((o) => <option key={o} value={o}>{o}</option>)}</Select>
             </Field>
             <Field label="Date forwarded" htmlFor="dateForwarded" error={errors.dateForwarded?.message}><Input id="dateForwarded" type="date" {...register("dateForwarded")} /></Field>
             <div className="sm:col-span-2"><Field label="Person or office who received it (if known)" htmlFor="contact" error={errors.contact?.message}><Input id="contact" {...register("contact")} /></Field></div>

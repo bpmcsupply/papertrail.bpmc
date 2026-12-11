@@ -12,7 +12,7 @@ const admin = createClient(url, key, { auth: { persistSession: false, autoRefres
 const MIGRATIONS = {
   1: "20261201000100_core_schema.sql", 2: "20261201000200_functions.sql", 3: "20261201000300_rls.sql",
   4: "20261201000400_seed.sql", 5: "20261201000500_integrity_triggers.sql", 6: "20261201000600_phase2_admin.sql",
-  7: "20261201000700_phase3_4_documents.sql", 9: "20261201000900_paper_trail_province.sql", 9.5: "20261201000950_done_status_and_soft_delete.sql", 10: "20261201001000_phase5_aging.sql", 11: "20261201001100_fix_user_directory_privileges.sql", 12: "20261201001200_grant_service_role.sql",
+  7: "20261201000700_phase3_4_documents.sql", 9: "20261201000900_paper_trail_province.sql", 9.5: "20261201000950_done_status_and_soft_delete.sql", 10: "20261201001000_phase5_aging.sql", 11: "20261201001100_fix_user_directory_privileges.sql", 12: "20261201001200_grant_service_role.sql", 13: "20261201001300_provincial_departments.sql",
 };
 const missing = new Map();
 const note = (n, what) => missing.set(n, [...(missing.get(n) ?? []), what]);
@@ -71,6 +71,11 @@ for (const [name, params] of Object.entries({
   log_issue: ["p_actor","p_doc","p_type","p_description","p_follow_up"], resolve_issue: ["p_actor","p_issue","p_resolution"],
   update_trail_details: ["p_actor","p_doc","p_title","p_reference","p_description","p_type_id","p_office","p_contact","p_date_forwarded","p_date_returned","p_priority","p_confidentiality"],
 })) { const { error } = await admin.rpc(name, Object.fromEntries(params.map((p) => [p, null]))); error?.code === "PGRST202" ? note(9, `function ${name}()`) : pass(); }
+
+// ---- provincial departments (migration 13) ----
+{ const { error } = await admin.from("provincial_departments").select("id", { head: true, count: "exact" }); error ? note(13, `table provincial_departments (${error.code})`) : pass(); }
+{ const { data } = await admin.from("permissions").select("key").in("key", ["provincial_departments.view", "provincial_departments.manage"]); (data?.length ?? 0) === 2 ? pass() : note(13, "permissions provincial_departments.view / .manage"); }
+{ const { error } = await admin.rpc("admin_save_provincial_department", { p_actor: null, p_id: null, p_name: null, p_code: null, p_description: null, p_contact_person: null, p_contact_number: null, p_contact_email: null, p_is_active: null }); error?.code === "PGRST202" ? note(13, "function admin_save_provincial_department()") : pass(); }
 
 // ---- status DONE and administrator soft delete (migration 9b) ----
 { const { error } = await admin.from("documents").select("deleted_at, deleted_by, deleted_by_name, deletion_reason").limit(0); error ? note(9.5, `columns documents.deleted_at / deleted_by / deletion_reason (${error.code})`) : pass(); }

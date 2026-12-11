@@ -74,6 +74,13 @@ export const MODULES = {
     anyOf: ["departments.view", "departments.manage"],
     tables: ["departments", "user_departments"],
   },
+  "provincial-departments": {
+    title: "Provincial Departments",
+    description: "Maintain the list of Provincial Government departments that papers are forwarded to.",
+    phase: 2,
+    anyOf: ["provincial_departments.view", "provincial_departments.manage"],
+    tables: ["provincial_departments"],
+  },
   users: {
     title: "User Management",
     description: "Create accounts, assign roles and departments, and review user activity.",

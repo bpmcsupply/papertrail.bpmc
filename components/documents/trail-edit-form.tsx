@@ -30,7 +30,7 @@ export function TrailEditForm({ docId, initial, types, offices }: { docId: strin
       <div className="sm:col-span-2"><Field label="Document title or description" htmlFor="e-title" error={errors.title?.message}><Input id="e-title" {...register("title")} /></Field></div>
       <Field label="Reference number" htmlFor="e-ref" error={errors.referenceNumber?.message}><Input id="e-ref" {...register("referenceNumber")} /></Field>
       <Field label="Category" htmlFor="e-type" error={errors.documentTypeId?.message}><Select id="e-type" {...register("documentTypeId")}><option value="">None</option>{types.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></Field>
-      <Field label="Provincial Government office" htmlFor="e-office" error={errors.office?.message}><Input id="e-office" list="e-offices" autoComplete="off" {...register("office")} /><datalist id="e-offices">{offices.map((o) => <option key={o} value={o} />)}</datalist></Field>
+      <Field label="Provincial Government office" htmlFor="e-office" error={errors.office?.message}><Select id="e-office" {...register("office")}><option value="">None</option>{offices.map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>
       <Field label="Person or office who received it" htmlFor="e-contact" error={errors.contact?.message}><Input id="e-contact" {...register("contact")} /></Field>
       <Field label="Date forwarded" htmlFor="e-fwd" error={errors.dateForwarded?.message}><Input id="e-fwd" type="date" {...register("dateForwarded")} /></Field>
       <Field label="Date returned" htmlFor="e-ret" error={errors.dateReturned?.message} hint="Leave blank if it has not come back"><Input id="e-ret" type="date" {...register("dateReturned")} /></Field>

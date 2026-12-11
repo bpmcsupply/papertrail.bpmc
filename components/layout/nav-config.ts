@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, FileText, FileInput, FileOutput, BookOpen, Route, QrCode, Hourglass, UserCheck,
-  Building2, Users, ShieldCheck, ScrollText, Trash2, BarChart3, ScanLine, Timer, Bell, Settings, UserCircle,
+  Building2, Landmark, Users, ShieldCheck, ScrollText, Trash2, BarChart3, ScanLine, Timer, Bell, Settings, UserCircle,
   type LucideIcon,
 } from "lucide-react";
 import { MODULES, type ModuleSlug } from "@/lib/modules";
@@ -39,6 +39,7 @@ export const NAV: NavSection[] = [
     heading: "Administration",
     items: [
       mod("departments", Building2),
+      mod("provincial-departments", Landmark),
       mod("users", Users),
       mod("roles", ShieldCheck),
       mod("audit-trail", ScrollText),

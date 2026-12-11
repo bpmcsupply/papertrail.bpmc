@@ -83,8 +83,7 @@ export function TrailActions({ docId, flags, today, offices, currentOffice, curr
               <DialogDescription>{def.text}</DialogDescription>
               <div className="mt-4 space-y-4">
                 {kind === "forward" && (<>
-                  <Field label="Provincial Government office or department" htmlFor="t-office"><Input id="t-office" list="t-offices" autoComplete="off" value={v.office ?? ""} onChange={set("office")} />
-                    <datalist id="t-offices">{offices.map((o) => <option key={o} value={o} />)}</datalist></Field>
+                  <Field label="Provincial Government office or department" htmlFor="t-office"><Select id="t-office" value={v.office ?? ""} onChange={set("office")}><option value="">Select a department…</option>{offices.map((o) => <option key={o} value={o}>{o}</option>)}</Select></Field>
                   <Field label="Person or office who received it (if known)" htmlFor="t-contact"><Input id="t-contact" value={v.contact ?? ""} onChange={set("contact")} /></Field>
                 </>)}
                 {(kind === "forward" || kind === "returned") && (

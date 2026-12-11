@@ -2,6 +2,7 @@
 export const PERMISSIONS = [
   "dashboard.view",
   "departments.view", "departments.manage",
+  "provincial_departments.view", "provincial_departments.manage",
   "users.view", "users.view_all", "users.manage", "users.reset_password",
   "roles.manage", "permissions.manage",
   "documents.view", "documents.view_all", "documents.view_registry", "documents.view_restricted",

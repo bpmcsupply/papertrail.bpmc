@@ -210,6 +210,7 @@ select action, user_name, created_at from audit_logs where action in ('aging.run
 | 10 | `…001000_phase5_aging` | aging, alerts, reports functions |
 | 11 | `…001100_fix_user_directory_privileges` | names visible in reports |
 | 12 | `…001200_grant_service_role` | lets the server key use the tables (fixes `permission denied for table departments` seen in `db:diagnose`) |
+| 13 | `…001300_provincial_departments` | new **Provincial Departments** module: managed list + dropdown on the register, forward and correct forms; adds permissions `provincial_departments.view` / `.manage`; copies every office already typed on existing papers into the list |
 
 (Migration 8 of the original numbering was a discarded draft and does not exist.)
 
@@ -228,3 +229,12 @@ select action, user_name, created_at from audit_logs where action in ('aging.run
 - Users are deactivated, never deleted (history tables reference them).
 - Default timezone `Asia/Manila`, editable in `system_settings` (`org.timezone`).
 - Staff do not get `documents.forward` by default; grant it per role or per user.
+
+### 3h. Provincial Departments test plan (needs migrations 1–13; `npm run db:check` green)
+1. Sign in as Admin or Super Admin: **Provincial Departments** appears under Administration. Existing offices that were typed on earlier papers are already listed (copied once by migration 13).
+2. *Add provincial department*: name only is enough. Adding a duplicate name (any capitalisation) is refused with a clear message.
+3. Records Officer: *Record a document* → "Forwarding to the Provincial Government" shows a **dropdown** of active entries only. Deactivate one entry and confirm it disappears from the dropdown (existing papers keep showing its name).
+4. A paper's page: *Forward / change office* and *Correct the details* both use the dropdown. A paper whose office is not on the list still shows its current office as the first choice, so editing never blanks it.
+5. Rename an entry that no paper uses: allowed. Rename one that papers use: refused ("used by N paper(s)").
+6. Staff / Department Head can see the list read-only but have no Add/Edit controls; calling the save action directly is refused by the database.
+7. Audit Trail shows `provincial_departments.insert/update` entries with your name.

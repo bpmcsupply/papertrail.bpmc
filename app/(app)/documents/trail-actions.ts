@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { authorizeAction } from "@/lib/permissions";
 import type { Permission } from "@/lib/permissions/keys";
 import { closeSchema, forwardSchema, issueSchema, registerTrailSchema, resolveSchema, returnedSchema, statusSchema, updateTrailSchema } from "@/lib/validations/trail";
+import { resolveOffice } from "@/lib/documents/offices";
 import { dbMessage, fail, ok, type ActionResult } from "@/lib/actions/result";
 
 // Anyone who keeps the paper trail: registers, edits, forwards or updates documents. There is no
@@ -41,11 +42,17 @@ export async function registerTrailDocumentAction(input: unknown): Promise<Actio
   const parsed = registerTrailSchema.safeParse(input);
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Check the form and try again.");
   const v = parsed.data;
+  let office: string | null = null;
+  if (v.forwardNow) {
+    const r = await resolveOffice(await createClient(), v.office);
+    if (!r.ok) return fail(r.error);
+    office = r.name;
+  }
 
   const { data, error } = await createAdminClient().rpc("register_provincial_document", {
     p_actor: auth.user.id, p_title: v.title, p_reference: nullIfBlank(v.referenceNumber), p_description: nullIfBlank(v.description),
     p_type_id: nullIfBlank(v.documentTypeId), p_origin: v.originatingDepartmentId, p_date_received: v.dateReceived,
-    p_priority: v.priority, p_confidentiality: v.confidentiality, p_office: v.forwardNow ? nullIfBlank(v.office) : null,
+    p_priority: v.priority, p_confidentiality: v.confidentiality, p_office: office,
     p_contact: v.forwardNow ? nullIfBlank(v.contact) : null, p_date_forwarded: v.forwardNow ? nullIfBlank(v.dateForwarded) : null,
     p_remarks: nullIfBlank(v.remarks),
   });
@@ -58,8 +65,12 @@ export async function registerTrailDocumentAction(input: unknown): Promise<Actio
 export async function forwardToProvinceAction(docId: string, input: unknown): Promise<ActionResult> {
   const g = await gate(docId); if (!g.ok) return fail(g.error);
   const p = forwardSchema.safeParse(input); if (!p.success) return fail(p.error.issues[0]?.message ?? "Check the form.");
+  const sb = await createClient();
+  const { data: cur } = await sb.from("documents").select("recipient").eq("id", docId).maybeSingle();
+  const r = await resolveOffice(sb, p.data.office, (cur as { recipient: string | null } | null)?.recipient);
+  if (!r.ok) return fail(r.error);
   const { error } = await createAdminClient().rpc("forward_to_province", {
-    p_actor: g.user.id, p_doc: docId, p_office: p.data.office, p_contact: nullIfBlank(p.data.contact), p_date_forwarded: p.data.dateForwarded, p_remarks: nullIfBlank(p.data.remarks),
+    p_actor: g.user.id, p_doc: docId, p_office: r.name, p_contact: nullIfBlank(p.data.contact), p_date_forwarded: p.data.dateForwarded, p_remarks: nullIfBlank(p.data.remarks),
   });
   if (error) return fail(dbMessage(error));
   refresh(docId); return ok("Forwarded to the Provincial Government.");
@@ -110,9 +121,17 @@ export async function updateTrailDetailsAction(docId: string, input: unknown): P
   const g = await gate(docId); if (!g.ok) return fail(g.error);
   const p = updateTrailSchema.safeParse(input); if (!p.success) return fail(p.error.issues[0]?.message ?? "Check the form.");
   const v = p.data;
+  let office: string | null = null;
+  if (nullIfBlank(v.office)) {
+    const sb = await createClient();
+    const { data: cur } = await sb.from("documents").select("recipient").eq("id", docId).maybeSingle();
+    const r = await resolveOffice(sb, v.office, (cur as { recipient: string | null } | null)?.recipient);
+    if (!r.ok) return fail(r.error);
+    office = r.name;
+  }
   const { error } = await createAdminClient().rpc("update_trail_details", {
     p_actor: g.user.id, p_doc: docId, p_title: v.title, p_reference: nullIfBlank(v.referenceNumber), p_description: nullIfBlank(v.description),
-    p_type_id: nullIfBlank(v.documentTypeId), p_office: nullIfBlank(v.office), p_contact: nullIfBlank(v.contact),
+    p_type_id: nullIfBlank(v.documentTypeId), p_office: office, p_contact: nullIfBlank(v.contact),
     p_date_forwarded: nullIfBlank(v.dateForwarded), p_date_returned: nullIfBlank(v.dateReturned), p_priority: v.priority, p_confidentiality: v.confidentiality,
   });
   if (error) return fail(dbMessage(error));

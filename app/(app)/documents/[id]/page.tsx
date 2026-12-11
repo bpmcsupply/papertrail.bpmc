@@ -10,6 +10,7 @@ import { PriorityBadge, StatusBadge } from "@/components/documents/status-badge"
 import { SetupNotice, isSetupError } from "@/components/documents/setup-notice";
 import { TrailActions, type TrailFlags } from "@/components/documents/trail-actions";
 import { IssuesPanel, type IssueView } from "@/components/documents/issues-panel";
+import { loadOfficeNames, withCurrent } from "@/lib/documents/offices";
 import { TrailEditForm } from "@/components/documents/trail-edit-form";
 import { TrailTimeline, type TxRow } from "@/components/documents/trail-timeline";
 import { AttachmentsPanel, type AttachmentView } from "@/components/documents/attachments-panel";
@@ -22,7 +23,7 @@ import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime, formatDateTimeExact, getOrgSettings } from "@/lib/settings";
 import { loadNames, loadTypes } from "@/lib/documents/lookups";
-import { TRAIL_COLUMNS, normalizeOffice, todayIn, trailLabel, type TrailRow } from "@/lib/documents/trail";
+import { TRAIL_COLUMNS, todayIn, trailLabel, type TrailRow } from "@/lib/documents/trail";
 import { qrDataUrl, trackingUrl } from "@/lib/qr";
 
 export const metadata: Metadata = { title: "Document" };
@@ -48,7 +49,7 @@ export default async function DocumentDetailPage({ params, searchParams }: { par
   const row = data as unknown as TrailRow & { public_tracking_enabled: boolean; created_by: string | null; created_at: string };
   const canLogs = can(user, "qr.view_logs");
 
-  const [tx, atts, issues, scans, qr, types, settings, officeRows] = await Promise.all([
+  const [tx, atts, issues, scans, qr, types, settings] = await Promise.all([
     supabase.from("document_transactions").select("id, action, from_status, to_status, performed_by, remarks, created_at, performed_by_name, performed_by_department_name").eq("document_id", id).order("created_at", { ascending: true }),
     supabase.from("document_attachments").select("id, transaction_id, file_name, mime_type, size_bytes, uploaded_by, created_at, deleted_at").eq("document_id", id).order("created_at"),
     supabase.from("document_issues").select("id, issue_type, description, follow_up_date, status, resolution, created_by, created_at, resolved_by, resolved_at").eq("document_id", id).order("created_at", { ascending: false }),
@@ -56,7 +57,6 @@ export default async function DocumentDetailPage({ params, searchParams }: { par
     supabase.from("document_qr_codes").select("token").eq("document_id", id).maybeSingle(),
     loadTypes(supabase),
     supabase.from("system_settings").select("key, value").eq("key", "public_tracking.enabled"),
-    supabase.from("paper_trail_v").select("province_office").not("province_office", "is", null).limit(1000),
   ]);
 
   const txRows = (tx.data ?? []) as unknown as TxRow[];
@@ -69,9 +69,7 @@ export default async function DocumentDetailPage({ params, searchParams }: { par
   const fmt = (x: string) => formatDateTime(x, org.timezone);
   const today = todayIn(org.timezone);
 
-  const seen = new Map<string, string>();
-  for (const r of (officeRows.data ?? []) as { province_office: string }[]) { const k = normalizeOffice(r.province_office); if (k && !seen.has(k)) seen.set(k, r.province_office.trim()); }
-  const offices = [...seen.values()].sort((a, b) => a.localeCompare(b));
+  const offices = withCurrent(await loadOfficeNames(supabase), row.province_office);
 
   // What this user may do (a UI hint only: the database re-checks every action).
   const isDone = row.status === "DONE";
