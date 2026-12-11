@@ -20,7 +20,7 @@ export function UserActionButtons({
       )}
       {canManage && !isSelf && (isActive ? (
         <ConfirmAction
-          trigger={<><UserX /> Deactivate</>} variant="destructive"
+          trigger={<><UserX /> Delete (deactivate)</>} variant="destructive"
           title={`Deactivate ${name}?`}
           description="They will be signed out of new sessions and cannot sign in. Their history and documents are kept; reassign any documents they hold."
           confirmLabel="Deactivate account"

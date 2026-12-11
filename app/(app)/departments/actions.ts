@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { authorizeAction } from "@/lib/permissions";
+import { isDocumentAdmin } from "@/lib/permissions/roles";
 import { departmentSchema } from "@/lib/validations/department";
 import { dbMessage, fail, ok, type ActionResult } from "@/lib/actions/result";
 
@@ -47,4 +48,25 @@ export async function setDepartmentMemberAction(deptId: string, userId: string, 
 
   revalidatePath(`/departments/${deptId}`);
   return ok(add ? "Member added to the department." : "Member removed from the department.");
+}
+
+/** "Delete" = archive: hidden from new work but kept with its history. Blocked by the database while the department still holds open papers. Admin and Super Admin only. */
+export async function archiveDepartmentAction(id: string, archive: boolean): Promise<ActionResult> {
+  const auth = await authorizeAction("departments.manage");
+  if (!auth.ok) return fail(auth.error);
+  if (!isDocumentAdmin(auth.user.roleKey)) return fail("Only an Admin or Super Admin can delete or restore this.");
+  if (!z.string().uuid().safeParse(id).success) return fail("Invalid department.");
+  const admin = createAdminClient();
+  const { data: row, error: e1 } = await admin.from("departments").select("name, code, description, head_id, contact_email, contact_number").eq("id", id).maybeSingle();
+  if (e1) return fail(dbMessage(e1));
+  if (!row) return fail("Department not found.");
+  const r = row as { name: string; code: string; description: string | null; head_id: string | null; contact_email: string | null; contact_number: string | null };
+  const { error } = await admin.rpc("admin_save_department", {
+    p_actor: auth.user.id, p_id: id, p_name: r.name, p_code: r.code, p_description: r.description,
+    p_head_id: r.head_id, p_contact_email: r.contact_email, p_contact_number: r.contact_number, p_is_active: !archive,
+  });
+  if (error) return fail(dbMessage(error));
+  revalidatePath("/departments");
+  revalidatePath(`/departments/${id}`);
+  return ok(archive ? "Department deleted (archived). It can be restored." : "Department restored.");
 }

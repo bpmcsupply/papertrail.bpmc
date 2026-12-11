@@ -211,6 +211,8 @@ select action, user_name, created_at from audit_logs where action in ('aging.run
 | 11 | `…001100_fix_user_directory_privileges` | names visible in reports |
 | 12 | `…001200_grant_service_role` | lets the server key use the tables (fixes `permission denied for table departments` seen in `db:diagnose`) |
 | 13 | `…001300_provincial_departments` | new **Provincial Departments** module: managed list + dropdown on the register, forward and correct forms; adds permissions `provincial_departments.view` / `.manage`; copies every office already typed on existing papers into the list |
+| 14 | `…001400_auto_return_on_problem` | recording a problem on a paper that is at the Provincial Government now **returns it to the hospital automatically** (replaces `log_issue`; the problem stays open until resolved) |
+| 15 | `…001500_move_within_province` | **Update progress → "Passed on to another Provincial department"**: changes the paper's current Provincial office without resetting the date forwarded or the waiting clock; recorded in the timeline and audit trail |
 
 (Migration 8 of the original numbering was a discarded draft and does not exist.)
 

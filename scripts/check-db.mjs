@@ -12,7 +12,7 @@ const admin = createClient(url, key, { auth: { persistSession: false, autoRefres
 const MIGRATIONS = {
   1: "20261201000100_core_schema.sql", 2: "20261201000200_functions.sql", 3: "20261201000300_rls.sql",
   4: "20261201000400_seed.sql", 5: "20261201000500_integrity_triggers.sql", 6: "20261201000600_phase2_admin.sql",
-  7: "20261201000700_phase3_4_documents.sql", 9: "20261201000900_paper_trail_province.sql", 9.5: "20261201000950_done_status_and_soft_delete.sql", 10: "20261201001000_phase5_aging.sql", 11: "20261201001100_fix_user_directory_privileges.sql", 12: "20261201001200_grant_service_role.sql", 13: "20261201001300_provincial_departments.sql",
+  7: "20261201000700_phase3_4_documents.sql", 9: "20261201000900_paper_trail_province.sql", 9.5: "20261201000950_done_status_and_soft_delete.sql", 10: "20261201001000_phase5_aging.sql", 11: "20261201001100_fix_user_directory_privileges.sql", 12: "20261201001200_grant_service_role.sql", 13: "20261201001300_provincial_departments.sql", 14: "20261201001400_auto_return_on_problem.sql", 15: "20261201001500_move_within_province.sql",
 };
 const missing = new Map();
 const note = (n, what) => missing.set(n, [...(missing.get(n) ?? []), what]);

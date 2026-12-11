@@ -37,8 +37,8 @@ const rows = [{ name: "Provincial Health Office", is_active: true }, { name: "Ol
   });
   await t("loadOfficeNames returns only active names", async () => { assert.deepStrictEqual(await loadOfficeNames(fake(rows)), ["Provincial Health Office", "Budget & Finance 50%_Dept"]); });
   await t("migration 13 is additive, secured and numbered after 12", async () => {
-    const dir = require("path").join(__dirname, "..", "supabase", "migrations"); const f = fs.readdirSync(dir).sort().at(-1);
-    assert.strictEqual(f, "20261201001300_provincial_departments.sql"); const sql = fs.readFileSync(require("path").join(dir, f), "utf8").toLowerCase();
+    const dir = require("path").join(__dirname, "..", "supabase", "migrations"); const all = fs.readdirSync(dir).sort(); const f = "20261201001300_provincial_departments.sql";
+    assert.strictEqual(all[all.indexOf(f) - 1], "20261201001200_grant_service_role.sql"); const sql = fs.readFileSync(require("path").join(dir, f), "utf8").toLowerCase();
     assert(sql.includes("enable row level security")); assert(sql.includes("grant execute on function public.admin_save_provincial_department")); assert(!/\bdrop\s+(table|column|policy|function)\b/.test(sql)); assert(!/\bdelete\s+from\b/.test(sql)); assert(!/\btruncate\b/.test(sql));
     assert(sql.includes("revoke all on function public.admin_save_provincial_department"));
   });

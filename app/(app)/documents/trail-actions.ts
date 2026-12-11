@@ -14,6 +14,11 @@ import { dbMessage, fail, ok, type ActionResult } from "@/lib/actions/result";
 // assignment / approval step; the database additionally requires that the user can SEE the document.
 const RECORD_KEEPING: Permission[] = ["documents.register", "documents.edit", "documents.forward", "documents.update_status"];
 const uuid = z.string().uuid();
+const moveSchema = z.object({
+  office: z.string().trim().min(1, "Choose the Provincial department it was passed on to.").max(200),
+  contact: z.string().trim().max(200).optional(),
+  remarks: z.string().trim().max(1000).optional(),
+});
 const nullIfBlank = (v: string | undefined) => (v && v.trim() !== "" ? v.trim() : null);
 
 function refresh(docId?: string) {
@@ -90,6 +95,19 @@ export async function updateTrailStatusAction(docId: string, input: unknown): Pr
   const { error } = await createAdminClient().rpc("update_trail_status", { p_actor: g.user.id, p_doc: docId, p_status: p.data.status, p_remarks: nullIfBlank(p.data.remarks) });
   if (error) return fail(dbMessage(error));
   refresh(docId); return ok("Status updated.");
+}
+
+/** The paper moves from one Provincial department to another; it stays with the Provincial Government and the waiting clock keeps running. */
+export async function moveWithinProvinceAction(docId: string, input: unknown): Promise<ActionResult> {
+  const g = await gate(docId); if (!g.ok) return fail(g.error);
+  const p = moveSchema.safeParse(input); if (!p.success) return fail(p.error.issues[0]?.message ?? "Check the form.");
+  const sb = await createClient();
+  const { data: cur } = await sb.from("documents").select("recipient").eq("id", docId).maybeSingle();
+  const r = await resolveOffice(sb, p.data.office, (cur as { recipient: string | null } | null)?.recipient);
+  if (!r.ok) return fail(r.error);
+  const { error } = await createAdminClient().rpc("move_within_province", { p_actor: g.user.id, p_doc: docId, p_office: r.name, p_contact: nullIfBlank(p.data.contact), p_remarks: nullIfBlank(p.data.remarks) });
+  if (error) return fail(dbMessage(error));
+  refresh(docId); return ok("Recorded: the paper was passed on to another Provincial department.");
 }
 
 export async function closeTrailAction(docId: string, input: unknown): Promise<ActionResult> {

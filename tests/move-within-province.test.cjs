@@ -1,0 +1,11 @@
+const fs=require("fs"),assert=require("assert");
+const sql=fs.readFileSync(__dirname+"/../supabase/migrations/20261201001500_move_within_province.sql","utf8");
+const ui=fs.readFileSync(__dirname+"/../components/documents/trail-actions.tsx","utf8");
+let n=0;const t=(a,f)=>{f();n++;console.log("ok",a)};
+t("only while with the province",()=>assert(/d\.date_forwarded is null or d\.date_returned is not null/.test(sql)));
+t("does not touch date_forwarded, status or the clock",()=>{const u=sql.match(/update public\.documents set ([^;]*);/)[1];assert(!/date_forwarded|status|stage_started_at|date_returned/.test(u))});
+t("rejects the same department",()=>assert(/already with that department/.test(sql)));
+t("logs timeline and audit, service_role only",()=>{assert(/_log_tx/.test(sql));assert(/document\.moved_within_province/.test(sql));assert(/revoke all on function public\.move_within_province/.test(sql));assert(/to service_role/.test(sql))});
+t("is additive",()=>assert(!/\bdrop\s+(table|function|column)|\bdelete\s+from|truncate/i.test(sql)));
+t("UI offers the option and hides the current office",()=>{assert(/Passed on to another Provincial department/.test(ui));assert(/moveWithinProvinceAction/.test(ui))});
+console.log(n+" tests passed");

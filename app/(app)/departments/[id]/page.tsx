@@ -12,6 +12,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { FileText, CheckCircle2, Clock3 } from "lucide-react";
 import { can, requirePermission } from "@/lib/permissions";
+import { isDocumentAdmin } from "@/lib/permissions/roles";
+import { ArchiveRecordButton } from "@/components/ui/archive-record-button";
 import { createClient } from "@/lib/supabase/server";
 import { loadNames } from "@/lib/documents/lookups";
 
@@ -85,7 +87,7 @@ export default async function DepartmentDetailPage({ params }: { params: Promise
       <PageHeader
         title={d.name}
         description={`${d.code}${d.head ? ` · Head: ${d.head.full_name}` : " · No head assigned"}`}
-        actions={<Badge variant={d.is_active ? "accent" : "secondary"}>{d.is_active ? "Active" : "Inactive"}</Badge>}
+        actions={<div className="flex items-center gap-2"><Badge variant={d.is_active ? "accent" : "secondary"}>{d.is_active ? "Active" : "Archived"}</Badge>{can(user, "departments.manage") && isDocumentAdmin(user.roleKey) && <ArchiveRecordButton id={d.id} kind="department" name={d.name} isActive={d.is_active} />}</div>}
       />
 
       <div className="grid gap-4 sm:grid-cols-3">

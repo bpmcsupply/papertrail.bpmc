@@ -11,7 +11,6 @@ import { formatDateTime, getOrgSettings } from "@/lib/settings";
 import { loadDepartments, loadTypes } from "@/lib/documents/lookups";
 import { qrDataUrl, trackingUrl } from "@/lib/qr";
 import { writeAudit } from "@/lib/audit";
-import { ACTION_LABELS } from "@/lib/documents/constants";
 import { trailLabel } from "@/lib/documents/trail";
 
 export const metadata: Metadata = { title: "Print" };
@@ -29,12 +28,6 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
   const { data: qr } = await supabase.from("document_qr_codes").select("token").eq("document_id", id).maybeSingle();
   if (!data || !qr) notFound();
   const d = data as { tracking_number: string; title: string; document_type_id: string | null; originating_department_id: string | null; current_department_id: string | null; date_received: string; priority: string; confidentiality: string; sender: string | null; recipient: string | null; status: string; date_forwarded: string | null; date_returned: string | null };
-
-  // The paper's real history, oldest first. Row Level Security applies: only movements this person may see are printed.
-  const { data: txRows } = await supabase.from("document_transactions")
-    .select("id, action, from_status, to_status, from_department_id, to_department_id, performed_by_name, performed_by_department_name, remarks, created_at")
-    .eq("document_id", id).order("created_at", { ascending: true }).order("id").limit(200);
-  const events = (txRows ?? []) as { id: string; action: string; from_status: string | null; to_status: string | null; from_department_id: string | null; to_department_id: string | null; performed_by_name: string | null; performed_by_department_name: string | null; remarks: string | null; created_at: string }[];
 
   const [org, depts, types] = await Promise.all([getOrgSettings(), loadDepartments(supabase), loadTypes(supabase)]);
   const img = await qrDataUrl(await trackingUrl((qr as { token: string }).token), mode === "label" ? 220 : 300);
@@ -76,26 +69,12 @@ export default async function PrintPage({ params, searchParams }: { params: Prom
                 <tr key={k} className="border-b border-gray-400"><th className="w-48 py-1.5 pr-3 text-left font-semibold">{k}</th><td className="py-1.5">{v}</td></tr>))}
             </tbody>
           </table>
-          <h2 className="mb-2 mt-6 font-semibold">Timeline</h2>
-          {events.length === 0 ? <p className="text-sm text-gray-600">No movements have been recorded yet.</p> : (
-            <ol className="relative ml-2 border-l-2 border-black pl-5">
-              {events.map((e) => {
-                const route = e.from_department_id || e.to_department_id ? `${depts.get(e.from_department_id ?? "")?.name ?? "—"} → ${depts.get(e.to_department_id ?? "")?.name ?? "—"}` : null;
-                const change = e.to_status && e.to_status !== e.from_status ? `${e.from_status ? trailLabel(e.from_status) + " → " : ""}${trailLabel(e.to_status)}` : null;
-                return (
-                  <li key={e.id} className="relative break-inside-avoid pb-4 last:pb-0">
-                    <span className="absolute -left-[27px] top-1 size-3 rounded-full border-2 border-black bg-white" aria-hidden="true" />
-                    <p className="text-xs text-gray-700">{formatDateTime(e.created_at, org.timezone)}</p>
-                    <p className="text-sm font-semibold">{ACTION_LABELS[e.action] ?? e.action.replaceAll("_", " ")}{change ? <span className="font-normal"> · {change}</span> : null}</p>
-                    {route && <p className="text-xs">{route}</p>}
-                    <p className="text-xs text-gray-700">By {e.performed_by_name ?? "—"}{e.performed_by_department_name ? `, ${e.performed_by_department_name}` : ""}</p>
-                    {e.remarks && <p className="mt-0.5 whitespace-pre-wrap break-words text-xs italic">“{e.remarks}”</p>}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-          <p className="mt-4 text-xs text-gray-600">Timeline as of the print time. Scan the QR code to see the live status. It opens only after sign-in and shows only what your role allows. Printed {generated} by {user.fullName}.</p>
+          <h2 className="mb-2 mt-6 font-semibold">Received / acknowledged by</h2>
+          <table className="w-full border-collapse text-sm">
+            <thead><tr className="border-b-2 border-black text-left"><th className="w-[40%] py-1.5 pr-3 font-semibold">Name</th><th className="w-[20%] py-1.5 pr-3 font-semibold">Date</th><th className="py-1.5 font-semibold">Signature</th></tr></thead>
+            <tbody>{[0, 1, 2, 3, 4].map((i) => (<tr key={i} className="h-11 break-inside-avoid border-b border-gray-500"><td className="pr-3" /><td className="pr-3" /><td /></tr>))}</tbody>
+          </table>
+          <p className="mt-4 text-xs text-gray-600">Scan the QR code to see the live status. It opens only after sign-in and shows only what your role allows. Printed {generated} by {user.fullName}.</p>
         </div>
       )}
     </main>
