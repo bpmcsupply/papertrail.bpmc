@@ -77,7 +77,7 @@ async function documentList(ctx: ReportCtx, shape: (q: any) => any, keep?: (r: R
   const { sb, tz, filters: f } = ctx;
   const L = await lookups(sb);
   const { rows: raw, truncated } = await fetchAll((a, b) => {
-    let q = sb.from("documents").select(DOC_SELECT);
+    let q: any = sb.from("documents").select(DOC_SELECT);
     q = shape(q); q = rangeTs(q, "date_received", f, tz);
     if (f.employee) q = q.eq("created_by", f.employee);
     return q.order("date_received", { ascending: false }).order("id").range(a, b);
@@ -111,7 +111,7 @@ export const REPORTS: ReportDef[] = [
     async load({ sb, tz, filters: f }) {
       const L = await lookups(sb);
       const { rows, truncated } = await fetchAll((a, b) => {
-        let q = sb.from("documents").select("id, current_department_id, originating_department_id, status, priority, is_active");
+        let q: any = sb.from("documents").select("id, current_department_id, originating_department_id, status, priority, is_active");
         q = rangeTs(q, "date_received", f, tz); return q.order("id").range(a, b);
       });
       const m = new Map<string, { name: string; total: number; open: number; done: number; urgent: number }>();
@@ -134,7 +134,7 @@ export const REPORTS: ReportDef[] = [
     async load({ sb, tz, filters: f }) {
       const L = await lookups(sb);
       const { rows: raw, truncated } = await fetchAll((a, b) => {
-        let q = sb.from("document_aging_v").select("id, tracking_number, title, province_office, status, priority, date_forwarded, outstanding_days, category_label, originating_department_id, forwarded_by, open_issues").eq("awaiting", true).eq("category_key", band);
+        let q: any = sb.from("document_aging_v").select("id, tracking_number, title, province_office, status, priority, date_forwarded, outstanding_days, category_label, originating_department_id, forwarded_by, open_issues").eq("awaiting", true).eq("category_key", band);
         q = rangeDate(q, "date_forwarded", f);
         if (f.employee) q = q.eq("forwarded_by", f.employee);
         return q.order("outstanding_days", { ascending: false }).order("id").range(a, b);
@@ -149,7 +149,7 @@ export const REPORTS: ReportDef[] = [
     key: "user-activity", title: "User Activity Report", description: "What each person did in the system, from the audit trail.", anyOf: ["audit.view_department", "audit.view_all"], filters: { dates: true, department: true, employee: true }, dateNote: "The date range applies to when the action happened. You see only the activity your audit permission allows.",
     async load({ sb, tz, filters: f }) {
       const { rows, truncated } = await fetchAll((a, b) => {
-        let q = sb.from("audit_logs").select("id, user_id, user_name, user_role, department_name, action, created_at");
+        let q: any = sb.from("audit_logs").select("id, user_id, user_name, user_role, department_name, action, created_at");
         q = rangeTs(q, "created_at", f, tz);
         if (f.employee) q = q.eq("user_id", f.employee);
         if (f.department) q = q.eq("department_id", f.department);
@@ -175,7 +175,7 @@ export const REPORTS: ReportDef[] = [
       const L = await lookups(sb);
       const ACTIONS = ["forwarded", "received", "returned", "transfer_accepted", "transfer_rejected", "assigned", "reassigned"];
       const { rows: raw, truncated } = await fetchAll((a, b) => {
-        let q = sb.from("document_transactions").select("id, document_id, action, from_department_id, to_department_id, from_status, to_status, performed_by, performed_by_name, remarks, created_at").in("action", ACTIONS);
+        let q: any = sb.from("document_transactions").select("id, document_id, action, from_department_id, to_department_id, from_status, to_status, performed_by, performed_by_name, remarks, created_at").in("action", ACTIONS);
         q = rangeTs(q, "created_at", f, tz);
         if (f.employee) q = q.eq("performed_by", f.employee);
         return q.order("created_at", { ascending: false }).order("id").range(a, b);
@@ -209,7 +209,7 @@ export const REPORTS: ReportDef[] = [
     async load({ sb, tz, filters: f }) {
       const L = await lookups(sb);
       const { rows: raw, truncated } = await fetchAll((a, b) => {
-        let q = sb.from("document_scan_logs").select("id, tracking_number, user_id, department_id, source, scanned_at");
+        let q: any = sb.from("document_scan_logs").select("id, tracking_number, user_id, department_id, source, scanned_at");
         q = rangeTs(q, "scanned_at", f, tz);
         if (f.employee) q = q.eq("user_id", f.employee);
         if (f.department) q = q.eq("department_id", f.department);
@@ -236,9 +236,9 @@ async function summaryReport({ sb, tz, filters: f }: ReportCtx, g: "month" | "ye
   const year = f.year ?? Number(dateKeyIn(new Date(), tz).slice(0, 4));
   const bounds = g === "month" ? { from: `${year}-01-01`, to: `${year}-12-31` } : {};
   const ev: ReportEvent[] = []; let truncated = false;
-  const grab = async (table: string, col: string, kind: string, isDate: boolean, filter?: (q: any) => any) => {
+  const grab = async (table: string, col: string, kind: string, isDate: boolean, filter?: (q: any) => any): Promise<void> => {
     const r = await fetchAll((a, b) => {
-      let q = sb.from(table).select(col).not(col, "is", null);
+      let q: any = sb.from(table).select(col).not(col, "is", null);
       if (filter) q = filter(q);
       if (bounds.from) q = isDate ? rangeDate(q, col, bounds) : rangeTs(q, col, bounds, tz);
       return q.order(col).range(a, b);
