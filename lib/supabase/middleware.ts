@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 
+type CookieToSet = { name: string; value: string; options?: Record<string, unknown> };
+
 // "/t/" is the QR landing route: it decides itself between login, full access, basic public status, or denial
 const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/", "/t/", "/system-error"];
 const PASSTHROUGH_PATHS = ["/api/cron/"]; // authenticated by CRON_SECRET inside the handler
@@ -16,10 +18,10 @@ export async function updateSession(request: NextRequest) {
   const supabase = createServerClient(url, anonKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
-      setAll: (list) => {
+      setAll: (list: CookieToSet[]) => {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
         response = NextResponse.next({ request });
-        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        list.forEach(({ name, value, options }) => response.cookies.set(name, value, options as never));
       },
     },
   });
