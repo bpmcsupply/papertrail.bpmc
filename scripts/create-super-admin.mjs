@@ -40,7 +40,7 @@ function ask(question, { hidden = false } = {}) {
 
 // 1. Schema present?
 const { data: role, error: roleError } = await admin.from("roles").select("id").eq("key", "super_admin").maybeSingle();
-if (roleError) fail(`Could not read the roles table (${roleError.message}). Have all six migrations been applied?`);
+if (roleError) fail(`Could not read the roles table (${roleError.message}). Have all seven migrations been applied (npm run db:check tells you which are missing)?`);
 if (!role) fail("The super_admin role does not exist. Apply migration 20261201000400_seed.sql first.");
 
 // 2. One-time guard

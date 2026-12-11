@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
-const REASONS = new Set(["no-access", "signed-out", "inactive"]);
+const REASONS = new Set(["no-access", "no-role", "no-profile", "signed-out", "inactive"]);
 
 /** Clears the session cookie (Server Components cannot) and returns to /login. */
 export async function GET(request: NextRequest) {

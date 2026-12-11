@@ -1,12 +1,12 @@
 import {
   LayoutDashboard, FileText, FileInput, FileOutput, BookOpen, Route, QrCode, Hourglass, UserCheck,
-  Building2, Users, ShieldCheck, ScrollText, BarChart3, ScanLine, Timer, Bell, Settings, UserCircle,
+  Building2, Users, ShieldCheck, ScrollText, Trash2, BarChart3, ScanLine, Timer, Bell, Settings, UserCircle,
   type LucideIcon,
 } from "lucide-react";
 import { MODULES, type ModuleSlug } from "@/lib/modules";
 import type { Permission } from "@/lib/permissions/keys";
 
-export type NavItem = { label: string; href: string; icon: LucideIcon; anyOf?: readonly Permission[] };
+export type NavItem = { label: string; href: string; icon: LucideIcon; anyOf?: readonly Permission[]; /** visible only to these roles (display only; the server and database enforce it) */ roles?: readonly string[] };
 export type NavSection = { heading: string; items: NavItem[] };
 
 const mod = (slug: ModuleSlug, icon: LucideIcon, label?: string): NavItem => ({
@@ -42,6 +42,7 @@ export const NAV: NavSection[] = [
       mod("users", Users),
       mod("roles", ShieldCheck),
       mod("audit-trail", ScrollText),
+      { label: "Deleted Papers", href: "/deleted-papers", icon: Trash2, roles: ["super_admin", "admin"] },
     ],
   },
   {
@@ -59,9 +60,9 @@ export const NAV: NavSection[] = [
 ];
 
 /** Visibility only. The server re-checks every page and action; RLS re-checks every query. */
-export function visibleNav(permissions: readonly string[]): NavSection[] {
+export function visibleNav(permissions: readonly string[], roleKey?: string): NavSection[] {
   return NAV.map((section) => ({
     ...section,
-    items: section.items.filter((i) => !i.anyOf || i.anyOf.some((p) => permissions.includes(p))),
+    items: section.items.filter((i) => (!i.anyOf || i.anyOf.some((p) => permissions.includes(p))) && (!i.roles || (!!roleKey && i.roles.includes(roleKey)))),
   })).filter((s) => s.items.length > 0);
 }

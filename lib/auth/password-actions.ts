@@ -3,8 +3,9 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createAnonClient } from "@/lib/supabase/anon";
-import { writeAudit } from "@/lib/audit";
+import { createAnonClient, resetRedirectUrl } from "@/lib/supabase/anon";
+import { getClientIp, writeAudit } from "@/lib/audit";
+import { resetThrottle } from "@/lib/auth/throttle";
 import { changePasswordSchema, forgotPasswordSchema } from "@/lib/validations/user";
 import { fail, ok, type ActionResult } from "@/lib/actions/result";
 
@@ -14,7 +15,11 @@ export async function requestPasswordResetAction(input: unknown): Promise<Action
   if (!parsed.success) return fail(parsed.error.issues[0]?.message ?? "Enter a valid email address");
   const { email } = parsed.data;
 
-  const { error } = await createAnonClient().auth.resetPasswordForEmail(email);
+  // Over the limit: answer exactly as if it had worked, but send nothing (no enumeration, no mail-bombing)
+  const limit = await resetThrottle(createAdminClient(), email, await getClientIp());
+  if (limit.blocked) return ok("If an account exists for that email, a reset link has been sent.");
+
+  const { error } = await createAnonClient().auth.resetPasswordForEmail(email, { redirectTo: await resetRedirectUrl() });
   if (error) console.error("[auth] reset email failed:", error.message);
 
   const { data: known } = await createAdminClient().from("profiles").select("id").eq("email", email).maybeSingle();

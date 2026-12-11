@@ -22,13 +22,13 @@ export default async function AgingSettingsPage() {
     <div className="space-y-6">
       {!canEdit && <p className="rounded-md border bg-accent px-3 py-2 text-sm text-accent-foreground">You can view these settings but not change them.</p>}
       <Card>
-        <CardHeader><CardTitle>Aging categories</CardTitle><CardDescription>How many days a document may be pending before it counts as delayed, overdue or critical.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Aging categories</CardTitle><CardDescription>How many days a document may wait at the Provincial Government (counted from the date forwarded) before it counts as delayed, overdue or critical.</CardDescription></CardHeader>
         <CardContent>
           {th.error ? <p role="alert" className="text-sm text-destructive">Could not load thresholds: {th.error.message}</p> : <ThresholdsEditor initial={thresholds} canEdit={canEdit} />}
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle>Automatic notification schedule</CardTitle><CardDescription>Who is alerted as a document ages. The alerts themselves start running in Phase 5.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Automatic notification schedule</CardTitle><CardDescription>Who is alerted as a document keeps waiting at the Provincial Government. Alerts run automatically every day.</CardDescription></CardHeader>
         <CardContent><ScheduleEditor initial={schedule} canEdit={canEdit} /></CardContent>
       </Card>
     </div>

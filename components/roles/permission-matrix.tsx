@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -31,7 +32,7 @@ export function PermissionMatrix({
 
   const save = () =>
     startTransition(async () => {
-      const res = await saveRolePermissionsAction(roleId, [...selected]);
+      const res = await callAction(() => saveRolePermissionsAction(roleId, [...selected]));
       if (!res.ok) return void toast.error(res.error);
       toast.success(res.message);
       router.refresh();

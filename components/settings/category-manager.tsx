@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -22,7 +23,7 @@ function CategoryForm({ id, initial, compact }: { id: string | null; initial: Ca
 
   const onSubmit = (values: CategoryInput) =>
     startTransition(async () => {
-      const res = await saveCategoryAction(id, values);
+      const res = await callAction(() => saveCategoryAction(id, values));
       if (!res.ok) return void toast.error(res.error);
       toast.success(res.message);
       if (!id) reset(initial);

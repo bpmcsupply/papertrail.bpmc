@@ -9,9 +9,9 @@ import type { SessionUser } from "@/types";
 export function Topbar({ user, orgName, unread }: { user: SessionUser; orgName: string; unread: number }) {
   const dept = user.primaryDepartment;
   return (
-    <header className="sticky top-0 z-30 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+    <header className="sticky top-0 z-30 print:hidden border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="flex h-16 items-center gap-2 px-3 sm:px-5">
-        <MobileNav permissions={user.permissions} orgName={orgName} />
+        <MobileNav permissions={user.permissions} roleKey={user.roleKey} orgName={orgName} />
 
         <Link href="/dashboard" className="flex min-w-0 items-center gap-2.5 lg:hidden">
           <BrandMark className="bg-primary text-primary-foreground" />

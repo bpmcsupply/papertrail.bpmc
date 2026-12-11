@@ -8,6 +8,8 @@ import { requireUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime, getOrgSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
+import { PreferencesForm } from "@/components/notifications/preferences-form";
+import { CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { markAllNotificationsRead } from "./actions";
 
 export const metadata: Metadata = { title: "Notifications" };
@@ -25,6 +27,12 @@ export default async function NotificationsPage() {
     .order("created_at", { ascending: false })
     .limit(100);
   const rows = (data ?? []) as Row[];
+  const [{ data: prefRow }, { data: emailSetting }] = await Promise.all([
+    supabase.from("notification_preferences").select("in_app, email").eq("user_id", user.id).maybeSingle(),
+    supabase.from("system_settings").select("value").eq("key", "notifications.email_enabled").maybeSingle(),
+  ]);
+  const prefs = (prefRow as { in_app: boolean; email: boolean } | null) ?? { in_app: true, email: false };
+  const emailAvailable = (emailSetting as { value: unknown } | null)?.value === true;
   const unread = rows.some((r) => !r.is_read);
 
   return (
@@ -40,6 +48,7 @@ export default async function NotificationsPage() {
           ) : undefined
         }
       />
+      <Card className="mb-6"><CardHeader><CardTitle>Preferences</CardTitle></CardHeader><CardContent><PreferencesForm inApp={prefs.in_app} email={prefs.email} emailAvailable={emailAvailable} /></CardContent></Card>
       {error && <p role="alert" className="mb-4 text-sm text-destructive">Could not load notifications: {error.message}</p>}
       <Card>
         {rows.length === 0 ? (

@@ -7,7 +7,7 @@ export const PERMISSIONS = [
   "documents.view", "documents.view_all", "documents.view_registry", "documents.view_restricted",
   "documents.register", "documents.edit", "documents.forward", "documents.assign", "documents.receive",
   "documents.update_status", "documents.approve", "documents.return", "documents.release",
-  "documents.complete", "documents.archive",
+  "documents.complete", "documents.archive", "documents.mark_done",
   "attachments.upload", "attachments.download", "attachments.delete",
   "qr.generate", "qr.scan", "qr.view_logs",
   "aging.view", "aging.view_all", "aging.configure",

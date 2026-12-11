@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -56,14 +57,14 @@ export function UserForm({ userId, initial, roles, departments, lockedDepartment
   const onSubmit = (values: CreateUserInput) =>
     startTransition(async () => {
       if (creating) {
-        const res = await createUserAction(values);
+        const res = await callAction(() => createUserAction(values));
         if (!res.ok) return void toast.error(res.error);
         toast.success(res.message);
         setCreated({ id: res.data!.id, password: values.password });
       } else {
         const { email: _e, password: _p, ...rest } = values;
         void _e; void _p;
-        const res = await updateUserAction(userId, rest);
+        const res = await callAction(() => updateUserAction(userId, rest));
         if (!res.ok) return void toast.error(res.error);
         toast.success(res.message);
         router.refresh();

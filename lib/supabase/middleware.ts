@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv } from "@/lib/env";
 
-const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/"];
+// "/t/" is the QR landing route: it decides itself between login, full access, basic public status, or denial
+const PUBLIC_PATHS = ["/login", "/forgot-password", "/auth/", "/t/", "/system-error"];
 const PASSTHROUGH_PATHS = ["/api/cron/"]; // authenticated by CRON_SECRET inside the handler
 
 export async function updateSession(request: NextRequest) {

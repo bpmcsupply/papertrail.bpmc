@@ -17,6 +17,15 @@ export const getOrgSettings = cache(async (): Promise<OrgSettings> => {
   };
 });
 
+/** Date AND time down to the second, for the permanent history ("exact date and time"). */
+export function formatDateTimeExact(value: string | Date, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "medium", timeZone }).format(typeof value === "string" ? new Date(value) : value);
+  } catch {
+    return new Date(value).toISOString();
+  }
+}
+
 export function formatDateTime(value: string | Date, timeZone: string): string {
   try {
     return new Intl.DateTimeFormat("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone }).format(

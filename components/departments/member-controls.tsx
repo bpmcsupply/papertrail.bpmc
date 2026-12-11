@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -23,7 +24,7 @@ export function AddMemberForm({ deptId, options }: { deptId: string; options: { 
         e.preventDefault();
         if (!userId) return void toast.error("Choose a user to add.");
         startTransition(async () => {
-          const res = await setDepartmentMemberAction(deptId, userId, true);
+          const res = await callAction(() => setDepartmentMemberAction(deptId, userId, true));
           if (!res.ok) return void toast.error(res.error);
           toast.success(res.message);
           setUserId("");

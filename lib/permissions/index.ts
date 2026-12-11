@@ -38,11 +38,14 @@ export async function assertPermission(...permissions: Permission[]): Promise<Se
 export async function authorizeAction(
   ...permissions: Permission[]
 ): Promise<{ ok: true; user: SessionUser } | { ok: false; error: string }> {
-  const { getSessionUser } = await import("@/lib/auth/session");
-  const user = await getSessionUser();
-  if (!user) return { ok: false, error: "Your session has ended. Please sign in again." };
+  const { getSessionState } = await import("@/lib/auth/session");
+  const state = await getSessionState();
+  if (state.status === "error") return { ok: false, error: "The system database could not be read (configuration problem). Contact your administrator." };
+  if (state.status !== "ok") return { ok: false, error: "Your session has ended. Please sign in again." };
+  const user = state.user;
   if (permissions.length > 0 && !canAny(user, permissions)) {
     return { ok: false, error: "You do not have permission to perform this action." };
   }
   return { ok: true, user };
 }
+

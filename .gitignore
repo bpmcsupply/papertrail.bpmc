@@ -1,10 +1,17 @@
-node_modules
-.next
-out
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+# secrets: never commit these
 .env
 .env.local
 .env.*.local
-*.tsbuildinfo
-next-env.d.ts
-.vercel
+.env.production
+*.pem
+# logs / OS files
+npm-debug.log*
 .DS_Store

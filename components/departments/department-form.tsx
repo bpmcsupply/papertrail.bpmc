@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -25,7 +26,7 @@ export function DepartmentForm({
 
   const onSubmit = (values: DepartmentInput) =>
     startTransition(async () => {
-      const res = await saveDepartmentAction(id, values);
+      const res = await callAction(() => saveDepartmentAction(id, values));
       if (!res.ok) return void toast.error(res.error);
       toast.success(res.message);
       if (!id && res.data) router.push(`/departments/${res.data.id}`);

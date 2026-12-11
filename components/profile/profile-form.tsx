@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -17,7 +18,7 @@ export function ProfileForm({ initial }: { initial: OwnProfileInput }) {
   const [pending, startTransition] = useTransition();
   const { register, handleSubmit, formState: { errors } } = useForm<OwnProfileInput>({ resolver: zodResolver(ownProfileSchema), defaultValues: initial });
   const onSubmit = (v: OwnProfileInput) => startTransition(async () => {
-    const res = await updateOwnProfileAction(v);
+    const res = await callAction(() => updateOwnProfileAction(v));
     if (!res.ok) return void toast.error(res.error);
     toast.success(res.message);
     router.refresh();

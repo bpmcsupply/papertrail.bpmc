@@ -13,6 +13,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { FileText, CheckCircle2, Clock3 } from "lucide-react";
 import { can, requirePermission } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
+import { loadNames } from "@/lib/documents/lookups";
 
 export const metadata: Metadata = { title: "Department" };
 
@@ -27,16 +28,31 @@ export default async function DepartmentDetailPage({ params }: { params: Promise
   if (!z.string().uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const { data: dept } = await supabase
+  // A failed query is NOT the same as "no such department": only a clean empty result is a 404.
+  const { data: dept, error: deptError } = await supabase
     .from("departments")
-    .select("id, name, code, description, head_id, contact_email, contact_number, is_active, head:profiles!departments_head_id_fkey(full_name)")
+    .select("id, name, code, description, head_id, contact_email, contact_number, is_active")
     .eq("id", id)
     .maybeSingle();
+  if (deptError) {
+    console.error("[departments] detail query failed:", deptError.code, deptError.message);
+    return (
+      <>
+        <Link href="/departments" className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" /> All departments</Link>
+        <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          The department could not be loaded ({deptError.code ?? "error"}). It may exist; check the server log, or run <code>npm run db:check</code>.
+        </p>
+      </>
+    );
+  }
   if (!dept) notFound();
-  const d = dept as unknown as {
-    id: string; name: string; code: string; description: string | null; head_id: string | null;
-    contact_email: string | null; contact_number: string | null; is_active: boolean; head: { full_name: string } | null;
-  };
+  const d0 = dept as { id: string; name: string; code: string; description: string | null; head_id: string | null; contact_email: string | null; contact_number: string | null; is_active: boolean };
+  let headName: string | null = null;
+  if (d0.head_id) {
+    const { data: h } = await supabase.from("profiles").select("full_name").eq("id", d0.head_id).maybeSingle();
+    headName = (h as { full_name: string } | null)?.full_name ?? (await loadNames(supabase, [d0.head_id])).get(d0.head_id) ?? null;
+  }
+  const d = { ...d0, head: headName ? { full_name: headName } : null };
 
   const head = (q: PromiseLike<{ count: number | null }>) => q;
   const [members, totalDocs, activeDocs, usersForAdd, usersForHead] = await Promise.all([

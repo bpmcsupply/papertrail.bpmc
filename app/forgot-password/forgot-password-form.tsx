@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,7 +21,7 @@ export function ForgotPasswordForm() {
 
   const onSubmit = (values: Values) =>
     startTransition(async () => {
-      const res = await requestPasswordResetAction(values);
+      const res = await callAction(() => requestPasswordResetAction(values));
       setMessage(res.ok ? { kind: "ok", text: res.message } : { kind: "error", text: res.error });
     });
 

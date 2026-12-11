@@ -25,6 +25,7 @@ export const generalSettingsSchema = z.object({
   workingDaysEnabled: z.boolean(),
   workingDays: z.array(z.number().int().min(1).max(7)).min(1, "Select at least one working day").max(7),
   emailNotifications: z.boolean(),
+  publicTracking: z.boolean(),
 });
 export type GeneralSettingsInput = z.infer<typeof generalSettingsSchema>;
 

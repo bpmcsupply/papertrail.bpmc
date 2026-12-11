@@ -27,6 +27,7 @@ export async function saveGeneralSettingsAction(input: unknown): Promise<ActionR
     { key: "transfers.require_acceptance", value: v.requireAcceptance },
     { key: "aging.working_days", value: { enabled: v.workingDaysEnabled, days: [...new Set(v.workingDays)].sort() } },
     { key: "notifications.email_enabled", value: v.emailNotifications },
+    { key: "public_tracking.enabled", value: v.publicTracking },
   ].map((r) => ({ ...r, updated_by: by }));
 
   // User-scoped client: RLS (settings.manage) applies and the audit trigger records who changed what.

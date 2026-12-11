@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { Input } from "@/components/ui/input";
 
 export type ThresholdRow = { key: string; label: string; maxDays: number | null; color: string };
 export type ScheduleRule = { key: string; day: number; notify: string[]; mark?: string; escalate?: boolean };
-const TARGETS: [string, string][] = [["assignee", "Assigned employee"], ["department_head", "Department head"], ["admins", "Administrators"]];
+const TARGETS: [string, string][] = [["assignee", "Employee who forwarded it"], ["department_head", "Head of the hospital department"], ["admins", "Administrators"]];
 
 export function ThresholdsEditor({ initial, canEdit }: { initial: ThresholdRow[]; canEdit: boolean }) {
   const router = useRouter();
@@ -21,7 +22,7 @@ export function ThresholdsEditor({ initial, canEdit }: { initial: ThresholdRow[]
   const patch = (i: number, p: Partial<ThresholdRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
 
   const save = () => startTransition(async () => {
-    const res = await saveThresholdsAction({ rows });
+    const res = await callAction(() => saveThresholdsAction({ rows }));
     if (!res.ok) return void toast.error(res.error);
     toast.success(res.message);
     router.refresh();
@@ -63,7 +64,7 @@ export function ScheduleEditor({ initial, canEdit }: { initial: ScheduleRule[]; 
   const patch = (i: number, p: Partial<ScheduleRule>) => setRules(rules.map((r, j) => (j === i ? { ...r, ...p } : r)));
 
   const save = () => startTransition(async () => {
-    const res = await saveScheduleAction({ rules: rules.map(({ key, day, notify }) => ({ key, day, notify })) });
+    const res = await callAction(() => saveScheduleAction({ rules: rules.map(({ key, day, notify }) => ({ key, day, notify })) }));
     if (!res.ok) return void toast.error(res.error);
     toast.success(res.message);
     router.refresh();

@@ -38,6 +38,7 @@ export default async function SettingsPage() {
     workingDaysEnabled: wd.enabled === true,
     workingDays: Array.isArray(wd.days) ? (wd.days as number[]) : [1, 2, 3, 4, 5],
     emailNotifications: bool("notifications.email_enabled", false),
+    publicTracking: bool("public_tracking.enabled", false),
   };
   const timezones = Intl.supportedValuesOf("timeZone");
   if (!timezones.includes(initial.timezone)) timezones.unshift(initial.timezone);

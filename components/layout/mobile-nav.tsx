@@ -7,7 +7,7 @@ import { SidebarNav } from "./sidebar-nav";
 import { BrandMark } from "./brand";
 import { Button } from "@/components/ui/button";
 
-export function MobileNav({ permissions, orgName }: { permissions: string[]; orgName: string }) {
+export function MobileNav({ permissions, roleKey, orgName }: { permissions: string[]; roleKey: string; orgName: string }) {
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
@@ -21,7 +21,7 @@ export function MobileNav({ permissions, orgName }: { permissions: string[]; org
           <BrandMark />
           <span className="text-sm font-semibold text-white">{orgName}</span>
         </div>
-        <SidebarNav permissions={permissions} onNavigate={() => setOpen(false)} />
+        <SidebarNav permissions={permissions} roleKey={roleKey} onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   );

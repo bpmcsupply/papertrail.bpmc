@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createAnonClient } from "@/lib/supabase/anon";
+import { createAnonClient, resetRedirectUrl } from "@/lib/supabase/anon";
 import { authorizeAction } from "@/lib/permissions";
 import { writeAudit } from "@/lib/audit";
 import { actorCanManageUser } from "@/lib/users/scope";
@@ -148,7 +148,7 @@ export async function sendPasswordResetAction(userId: string): Promise<ActionRes
   const target = data as { email: string; is_active: boolean } | null;
   if (!target) return fail("User not found.");
 
-  const { error } = await createAnonClient().auth.resetPasswordForEmail(target.email);
+  const { error } = await createAnonClient().auth.resetPasswordForEmail(target.email, { redirectTo: await resetRedirectUrl() });
   if (error) return fail("The reset email could not be sent. Check the project's email (SMTP) settings and rate limits.");
 
   await writeAudit({ userId: auth.user.id, action: "user.password_reset_sent", module: "users", recordId: userId, details: { email: target.email } });

@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -28,7 +29,7 @@ export function GeneralSettingsForm({ initial, timezones }: { initial: GeneralSe
 
   const onSubmit = (values: GeneralSettingsInput) =>
     startTransition(async () => {
-      const res = await saveGeneralSettingsAction(values);
+      const res = await callAction(() => saveGeneralSettingsAction(values));
       if (!res.ok) return void toast.error(res.error);
       toast.success(res.message);
       router.refresh();
@@ -63,6 +64,12 @@ export function GeneralSettingsForm({ initial, timezones }: { initial: GeneralSe
         </div>
         <p className="text-sm text-muted-foreground">Next numbers will look like <code className="rounded bg-muted px-1.5 py-0.5">{example}</code>. Existing tracking numbers never change.</p>
         <label className="flex min-h-11 items-center gap-2.5 text-sm font-medium"><input type="checkbox" className={check} {...register("requireAcceptance")} /> Receiving departments must accept a transfer before it counts as received</label>
+      </section>
+
+      <section aria-labelledby="qr" className="space-y-3 border-t pt-6">
+        <h2 id="qr" className="text-base font-semibold">QR tracking</h2>
+        <p className="text-sm text-muted-foreground">QR codes always require sign-in. When this is on, individual non-confidential documents can additionally be approved for a public status page that shows only tracking number, category, date received, current department and status.</p>
+        <label className="flex min-h-11 items-center gap-2.5 text-sm font-medium"><input type="checkbox" className={check} {...register("publicTracking")} /> Allow public status tracking for individually approved documents</label>
       </section>
 
       <section aria-labelledby="aging" className="space-y-4 border-t pt-6">

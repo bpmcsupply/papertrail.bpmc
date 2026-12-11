@@ -7,9 +7,9 @@ import { visibleNav } from "./nav-config";
 import { logoutAction } from "@/lib/auth/actions";
 import { cn } from "@/lib/utils";
 
-export function SidebarNav({ permissions, onNavigate }: { permissions: string[]; onNavigate?: () => void }) {
+export function SidebarNav({ permissions, roleKey, onNavigate }: { permissions: string[]; roleKey: string; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const sections = visibleNav(permissions);
+  const sections = visibleNav(permissions, roleKey);
 
   return (
     <nav aria-label="Main navigation" className="flex-1 overflow-y-auto px-3 pb-4">

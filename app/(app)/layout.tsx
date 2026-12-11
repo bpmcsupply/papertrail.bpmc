@@ -19,8 +19,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen">
-      <Sidebar permissions={user.permissions} orgName={org.name} />
-      <div className="lg:pl-64">
+      <Sidebar permissions={user.permissions} roleKey={user.roleKey} orgName={org.name} />
+      <div className="lg:pl-64 print:pl-0">
         <Topbar user={user} orgName={org.name} unread={count ?? 0} />
         <main id="content" className="mx-auto w-full max-w-7xl p-4 sm:p-6">
           {children}

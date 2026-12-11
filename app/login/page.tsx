@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ShieldCheck, QrCode, Hourglass } from "lucide-react";
 import { LoginForm } from "./login-form";
+import { HashSessionHandler } from "@/components/auth/hash-session-handler";
 import { BrandMark } from "@/components/layout/brand";
 import { safeNextPath } from "@/lib/utils";
 
@@ -9,6 +10,8 @@ export const metadata: Metadata = { title: "Sign in" };
 const NOTICES: Record<string, string> = {
   "signed-out": "You have been signed out.",
   "no-access": "Your session ended or your account has no access. Sign in again, or contact your administrator.",
+  "no-role": "Your account has no role assigned yet. Contact your system administrator.",
+  "no-profile": "Your sign-in is valid but no profile exists for it. Contact your system administrator.",
   inactive: "This account has been deactivated. Contact your system administrator.",
   "link-invalid": "That link is invalid or has expired. Request a new one.",
   "password-reset": "Your password was changed. Sign in with the new password.",
@@ -47,6 +50,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           {notice && (
             <p role="status" className="mt-5 rounded-md border bg-accent px-3 py-2 text-sm text-accent-foreground">{notice}</p>
           )}
+          <HashSessionHandler />
           <LoginForm next={safeNextPath(next)} />
         </div>
       </section>

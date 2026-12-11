@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -21,7 +22,7 @@ export function OverridesEditor({ userId, rows }: { userId: string; rows: Permis
     startTransition(async () => {
       const grants = rows.filter((r) => modes[r.key] === "grant").map((r) => r.key);
       const revokes = rows.filter((r) => modes[r.key] === "revoke").map((r) => r.key);
-      const res = await saveOverridesAction(userId, grants, revokes);
+      const res = await callAction(() => saveOverridesAction(userId, grants, revokes));
       if (!res.ok) return void toast.error(res.error);
       toast.success(res.message);
       router.refresh();

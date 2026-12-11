@@ -1,5 +1,6 @@
 "use client";
 
+import { callAction } from "@/lib/actions/client";
 import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -30,7 +31,7 @@ export function ConfirmAction({
 
   const run = () =>
     startTransition(async () => {
-      const res = await action();
+      const res = await callAction(action);
       if (!res.ok) {
         toast.error(res.error);
         return;

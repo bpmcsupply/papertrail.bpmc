@@ -31,3 +31,14 @@
   body { @apply bg-background text-foreground antialiased; overflow-x: hidden; }
   :focus-visible { @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background; }
 }
+
+/* Print-friendly reports: the app chrome is hidden, content uses the full page, tables never split a row. */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body { background: #fff !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  table { min-width: 0 !important; font-size: 10px; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+  a { color: inherit; text-decoration: none; }
+}
