@@ -19,8 +19,7 @@ export function parseAuditFilters(sp: Record<string, string | undefined>): Audit
   return f;
 }
 
-type Q<T> = { gte: (c: string, v: string) => T; lt: (c: string, v: string) => T; eq: (c: string, v: string) => T; ilike: (c: string, v: string) => T };
-export function applyAuditFilters<T extends Q<T>>(q: T, f: AuditFilters, tz: string): T {
+export function applyAuditFilters(q: any, f: AuditFilters, tz: string): any {
   if (f.from) q = q.gte("created_at", startOfDayUtc(f.from, tz));
   if (f.to) q = q.lt("created_at", endOfDayUtc(f.to, tz));
   if (f.module) q = q.eq("module", f.module);

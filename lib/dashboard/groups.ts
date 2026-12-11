@@ -41,12 +41,8 @@ export function inGroup(r: AgingRow, g: Group, today: string): boolean {
 }
 
 // Minimal structural type so this stays testable without the Supabase types.
-type Q<T> = {
-  in: (c: string, v: readonly string[]) => T; eq: (c: string, v: string | boolean) => T; neq: (c: string, v: string) => T;
-  gt: (c: string, v: number) => T; lte: (c: string, v: string) => T; or: (f: string) => T;
-};
 /** Database version of each rule. `today` is the organization's local date (YYYY-MM-DD). */
-export function applyGroup<T extends Q<T>>(q: T, g: Group, today: string): T {
+export function applyGroup(q: any, g: Group, today: string): any {
   switch (g) {
     case "pending": return q.in("status", PENDING_STATUSES);
     case "progress": return q.eq("status", "Under Review");

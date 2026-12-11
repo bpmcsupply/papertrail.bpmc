@@ -54,12 +54,12 @@ const nm = (m: Map<string, string>, id: unknown) => (typeof id === "string" ? m.
 const day = (v: unknown, tz: string) => (v ? dateKeyIn(String(v), tz) : "");
 
 // date-range helpers: a timestamptz column is bounded in the organization's timezone; a plain date column is compared as a date
-function rangeTs<Q extends { gte: (c: string, v: string) => Q; lt: (c: string, v: string) => Q }>(q: Q, col: string, f: ReportFilters, tz: string): Q {
+function rangeTs(q: any, col: string, f: ReportFilters, tz: string): any {
   if (f.from) q = q.gte(col, startOfDayUtc(f.from, tz));
   if (f.to) q = q.lt(col, endOfDayUtc(f.to, tz));
   return q;
 }
-function rangeDate<Q extends { gte: (c: string, v: string) => Q; lte: (c: string, v: string) => Q }>(q: Q, col: string, f: ReportFilters): Q {
+function rangeDate(q: any, col: string, f: ReportFilters): any {
   if (f.from) q = q.gte(col, f.from);
   if (f.to) q = q.lte(col, f.to);
   return q;
