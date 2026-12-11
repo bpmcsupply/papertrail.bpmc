@@ -24,7 +24,8 @@ export function LoginForm({ next }: { next: string }) {
     setServerError(null);
     startTransition(async () => {
       const result = await loginAction(values, next);
-      if (result?.error) setServerError(result.error); // success redirects on the server
+      if (result && "error" in result) setServerError(result.error);
+      else if (result && "redirectTo" in result) window.location.assign(result.redirectTo); // full page load
     });
   };
 

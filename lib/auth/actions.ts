@@ -10,7 +10,7 @@ import { THROTTLE_MESSAGE } from "@/lib/auth/throttle-policy";
 import { safeNextPath } from "@/lib/utils";
 import { loadSession } from "@/lib/auth/load-session";
 
-export type LoginResult = { error: string } | undefined;
+export type LoginResult = { error: string } | { redirectTo: string } | undefined;
 
 const GENERIC_FAILURE = "Invalid email or password.";
 
@@ -20,8 +20,16 @@ export async function loginAction(input: unknown, next?: string): Promise<LoginR
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? GENERIC_FAILURE };
   const { email, password } = parsed.data;
 
-  const supabase = await createClient();
-  const admin = createAdminClient();
+  let supabase: Awaited<ReturnType<typeof createClient>>;
+  let admin: ReturnType<typeof createAdminClient>;
+  try {
+    supabase = await createClient();
+    admin = createAdminClient();
+  } catch (e) {
+    // A missing/invalid environment variable. Say so plainly (the message names variables, never values).
+    console.error("[login] configuration error:", (e as Error).message);
+    return { error: `The system is not configured correctly: ${(e as Error).message}` };
+  }
 
   // 1b. Throttle repeated failures (per account and per address) BEFORE touching the password
   const ip = await getClientIp();
@@ -70,7 +78,9 @@ export async function loginAction(input: unknown, next?: string): Promise<LoginR
   await admin.from("profiles").update({ last_login_at: new Date().toISOString() }).eq("id", data.user.id);
   await writeAudit({ userId: data.user.id, action: "auth.login", module: "auth", recordId: data.user.id });
 
-  redirect(safeNextPath(next));
+  // The browser performs a full page navigation (instead of a framework-internal redirect fetch), so the new session cookie
+  // is always sent with a normal page request.
+  return { redirectTo: safeNextPath(next) };
 }
 
 export async function logoutAction(): Promise<void> {
