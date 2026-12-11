@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { STATUSES } from "@/lib/documents/constants";
 import { trailLabel } from "@/lib/documents/trail";

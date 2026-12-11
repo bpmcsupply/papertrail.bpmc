@@ -1,6 +1,5 @@
 // Report catalog and data loading. Every query uses the signed-in user's own Supabase client, so Row Level Security
 // decides which rows a person can ever see in a report; the permission checks here only decide which reports are offered.
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Permission } from "@/lib/permissions/keys";
 import type { PdfColumn } from "./pdf";

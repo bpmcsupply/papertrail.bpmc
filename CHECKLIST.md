@@ -260,6 +260,8 @@ No migration and no new table: everything reads the existing view `document_agin
 
 Definitions (also shown on each card): **Pending** = Registered, Received, Forwarded or Pending; **In progress** = Under Review; **Done/completed** = DONE or Completed; **Returned/with issues** = Returned or has an open problem (open papers only); **Overdue** = waiting at the Province in the Overdue or Critical band. Cards overlap on purpose (a paper can be pending and have an issue); only Total counts everything.
 
+## MySQL conversion — CANCELLED by owner (12 Dec 2026): staying on Supabase. Phase M1 work archived outside the project.
+
 ## Remaining phases
 - ◼ **Phase 5 — Built, awaiting owner acceptance** Aging calculations, monitor, employee/department reports, cron + notifications, email (see the Phase 5 section)
 - ◼ **Phase 6 — Built, awaiting owner acceptance** Audit trail UI + CSV, 13 reports with CSV/PDF/print, charts (see the Phase 6 section)

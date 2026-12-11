@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ACTION_LABELS } from "@/lib/documents/constants";
 import { fetchAll } from "@/lib/reports/catalog";

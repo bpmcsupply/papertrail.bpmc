@@ -90,6 +90,28 @@ for (const m of clean.matchAll(/create\s+(?:or\s+replace\s+)?function\s+public\.
 check(!/disable\s+row\s+level\s+security/i.test(clean) , "A migration disables Row Level Security");
 check(!/grant\s+(all|insert|update|delete)[^;]*\bto\s+(anon|public)\b/i.test(clean), "A migration grants write access to anon/public");
 
+
+// 6. MySQL data layer (conversion in progress). Static checks only.
+const mysqlLib = (f) => /(^|\/)lib\/db\//.test(f.replaceAll("\\", "/")) || /lib\/auth\/mysql-/.test(f.replaceAll("\\", "/"));
+const poolPath = path.join(root, "lib/db/pool.ts");
+try {
+  const pool = read(poolPath);
+  check(/import\s+["']server-only["']/.test(pool), "lib/db/pool.ts must import 'server-only'");
+  check(/multipleStatements:\s*false/.test(pool), "lib/db/pool.ts must keep multipleStatements:false (no stacked queries)");
+  check(!/NEXT_PUBLIC_[A-Z_]*DATABASE/.test(pool), "the database URL must never be a NEXT_PUBLIC_ variable");
+  const auth = read(path.join(root, "lib/auth/mysql-auth.ts"));
+  check(/httpOnly:\s*true/.test(auth) && /sameSite:\s*["']lax["']/.test(auth) && /secure:\s*cookieSecure\(\)/.test(auth), "the session cookie must be httpOnly, SameSite and Secure-by-policy");
+  check(/hashToken\(token\)/.test(auth) && !/INSERT INTO auth_sessions \(id[^)]*\)\s*VALUES\s*\(\?,[^)]*\)[^;]*\[token/.test(auth), "sessions must be stored by hash, never by raw token");
+  for (const f of src.filter(mysqlLib)) {
+    const t = read(f);
+    // user input must reach SQL through ? placeholders. Template literals are allowed only for fixed fragments (marked sql-ok).
+    for (const m of t.matchAll(/\b(select|selectOne|run)(?:<[^>]*>)?\(\s*`([^`]*)`/g)) {
+      if (/\$\{/.test(m[2]) && !/sql-ok/.test(t.slice(Math.max(0, m.index - 200), m.index + m[0].length + 200)) && !/where\.join|f\.sql|vis\.sql/.test(m[2]))
+        check(false, `${rel(f)}: SQL built with \${} interpolation (use ? placeholders): ${m[2].slice(0, 70)}`);
+    }
+  }
+} catch (e) { if (e.code !== "ENOENT") throw e; }
+
 console.log(`${checks} checks, ${problems.length} problem(s)`);
 problems.forEach((p) => console.log("  ✖ " + p));
 process.exit(problems.length ? 1 : 0);
